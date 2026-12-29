@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="assets/css/styles.css">
-  <!-- Carregado no <head> (sem defer) para definir o idioma antes da primeira renderização -->
+  <!-- Carregado no <head> (sem defer) para definir idioma e tema antes da primeira renderização -->
   <script src="assets/js/main.js"></script>
 </head>
 <body>
@@ -38,6 +38,10 @@
       </nav>
 
       <div class="header-actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Ativar tema escuro" title="Ativar tema escuro">
+          <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
         <div class="lang-switch" role="group" data-i18n-attr="aria-label:lang.label" aria-label="Idioma">
           <button type="button" class="lang-btn" id="lang-pt" data-lang="pt" aria-pressed="true" lang="pt-BR" title="Português">PT</button>
           <button type="button" class="lang-btn" id="lang-en" data-lang="en" aria-pressed="false" lang="en" title="English">EN</button>

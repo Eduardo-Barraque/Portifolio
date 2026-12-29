@@ -7,9 +7,11 @@
  *   - Ordem de escolha: ?lang= na URL > escolha manual salva > idioma do navegador > português.
  *   - Se o navegador não informar idioma, informar um idioma não suportado
  *     ou qualquer coisa falhar, o site fica em português.
+ * Tema:
+ *   - Ordem de escolha: escolha manual salva > preferência do sistema > claro.
  *
- * Este arquivo é carregado no <head> sem defer, para decidir o idioma antes da
- * primeira renderização e evitar que o texto em português "pisque" antes do inglês.
+ * Este arquivo é carregado no <head> sem defer, para decidir idioma e tema antes
+ * da primeira renderização e evitar qualquer "piscada" visual.
  */
 (function () {
   'use strict';
@@ -17,6 +19,8 @@
   var SUPPORTED = ['pt', 'en'];
   var DEFAULT_LANG = 'pt';
   var STORAGE_KEY = 'portfolio-lang';
+  var THEME_KEY = 'portfolio-theme';
+  var THEME_COLORS = { light: '#f7f6f3', dark: '#11181e' };
   var HTML_LANG = { pt: 'pt-BR', en: 'en' };
   var root = document.documentElement;
 
@@ -130,6 +134,8 @@
       joiner: ' e ',
       menuOpen: 'Abrir menu',
       menuClose: 'Fechar menu',
+      themeToDark: 'Ativar tema escuro',
+      themeToLight: 'Ativar tema claro',
       copied: 'Copiado!',
       copyOk: 'E-mail copiado para a área de transferência.',
       copyFail: 'Não foi possível copiar automaticamente. O e-mail é eduabarraque@gmail.com'
@@ -142,6 +148,8 @@
       joiner: ' ',
       menuOpen: 'Open menu',
       menuClose: 'Close menu',
+      themeToDark: 'Switch to dark theme',
+      themeToLight: 'Switch to light theme',
       copied: 'Copied!',
       copyOk: 'Email copied to clipboard.',
       copyFail: 'Could not copy automatically. The email is eduabarraque@gmail.com'
@@ -354,6 +362,7 @@
     }
 
     syncMenuLabel();
+    syncThemeLabel();
     resetCopyFeedback();
   }
 
@@ -548,6 +557,83 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Tema (claro / escuro)                                               */
+  /* ------------------------------------------------------------------ */
+
+  var currentTheme = 'light';
+  var themeToggle;
+
+  function themeFromStorage() {
+    try {
+      var saved = window.localStorage.getItem(THEME_KEY);
+      return saved === 'dark' || saved === 'light' ? saved : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveTheme(theme) {
+    try {
+      window.localStorage.setItem(THEME_KEY, theme);
+    } catch (e) { /* armazenamento indisponível: ignora */ }
+  }
+
+  function themeFromSystem() {
+    try {
+      if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+      }
+    } catch (e) { /* cai no padrão claro */ }
+    return 'light';
+  }
+
+  function resolveInitialTheme() {
+    return themeFromStorage() || themeFromSystem();
+  }
+
+  function syncThemeLabel() {
+    if (!themeToggle) return;
+    var label = currentTheme === 'dark' ? UI[currentLang].themeToLight : UI[currentLang].themeToDark;
+    themeToggle.setAttribute('aria-label', label);
+    themeToggle.setAttribute('title', label);
+  }
+
+  function applyTheme(theme) {
+    currentTheme = theme === 'dark' ? 'dark' : 'light';
+    root.setAttribute('data-theme', currentTheme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', THEME_COLORS[currentTheme]);
+    syncThemeLabel();
+  }
+
+  function setupTheme() {
+    themeToggle = document.getElementById('theme-toggle');
+    syncThemeLabel();
+    if (themeToggle) {
+      themeToggle.addEventListener('click', function () {
+        var next = currentTheme === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        saveTheme(next);
+      });
+    }
+
+    // Se o visitante ainda não escolheu manualmente, acompanha mudanças do sistema.
+    try {
+      if (typeof window.matchMedia === 'function') {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        var onChange = function (e) {
+          if (!themeFromStorage()) applyTheme(e.matches ? 'dark' : 'light');
+        };
+        if (typeof mq.addEventListener === 'function') {
+          mq.addEventListener('change', onChange);
+        } else if (typeof mq.addListener === 'function') {
+          mq.addListener(onChange);
+        }
+      }
+    } catch (e) { /* ignora */ }
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Inicialização                                                       */
   /* ------------------------------------------------------------------ */
 
@@ -564,6 +650,7 @@
 
   root.classList.add('js');
   root.setAttribute('lang', HTML_LANG[initialLang]);
+  applyTheme(resolveInitialTheme());
   if (initialLang !== DEFAULT_LANG) {
     root.classList.add('lang-pending');
     // Garantia: nunca deixa a página invisível, mesmo se algo der errado.
@@ -584,6 +671,7 @@
     try {
       captureOriginals();
       safely(setupMenu);
+      safely(setupTheme);
       applyLanguage(initialLang);
     } catch (e) {
       logError(e);
@@ -620,5 +708,9 @@
     formatDuration: function (n, lang) { return formatDuration(n, UI[lang] || UI[DEFAULT_LANG]); },
     keys: function () { return Object.keys(EN); },
     current: function () { return currentLang; }
+  };
+  window.__portfolioTheme = {
+    current: function () { return currentTheme; },
+    apply: applyTheme
   };
 })();
