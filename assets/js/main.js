@@ -708,6 +708,16 @@
     try { fn(); } catch (e) { logError(e); }
   }
 
+  function setupBackToTop() {
+    var btn = document.getElementById('back-to-top');
+    if (!btn) return;
+    var update = function () {
+      btn.classList.toggle('is-visible', window.scrollY > 360);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+
   function init() {
     // 1) Idioma (essencial). Se falhar, o site fica no português do HTML.
     try {
@@ -728,6 +738,7 @@
     safely(setupActiveNav);
     safely(setupCopy);
     safely(setupContactDialog);
+    safely(setupBackToTop);
     safely(setYear);
     try {
       setupReveal();

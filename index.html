@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="assets/css/styles.css?v=3">
+  <link rel="stylesheet" href="assets/css/styles.css?v=4">
   <!-- Carregado no <head> (sem defer) para definir idioma e tema antes da primeira renderização -->
-  <script src="assets/js/main.js?v=3"></script>
+  <script src="assets/js/main.js?v=4"></script>
 </head>
 <body>
   <a class="skip-link" href="#conteudo" data-i18n="nav.skip">Pular para o conteúdo</a>
@@ -386,12 +386,12 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>© <span id="year">2026</span> Eduardo Barraque Vitória</p>
-      <div class="footer-links">
-        <a href="https://www.linkedin.com/in/eduardo-barraque-vitoria/" id="footer-linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="#topo" id="back-to-top" data-i18n="footer.top">Voltar ao topo</a>
-      </div>
     </div>
   </footer>
+
+  <a class="back-to-top" id="back-to-top" href="#topo" data-i18n-attr="aria-label:footer.top; title:footer.top" aria-label="Voltar ao topo" title="Voltar ao topo">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+  </a>
 
   <!-- ============ MODAL DE CONTATO ============ -->
   <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title">
