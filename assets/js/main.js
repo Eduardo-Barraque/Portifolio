@@ -636,6 +636,7 @@
   function syncThemeLabel() {
     if (!themeToggle) return;
     var label = currentTheme === 'dark' ? UI[currentLang].themeToLight : UI[currentLang].themeToDark;
+    themeToggle.setAttribute('aria-pressed', currentTheme === 'dark' ? 'true' : 'false');
     themeToggle.setAttribute('aria-label', label);
     themeToggle.setAttribute('title', label);
   }
