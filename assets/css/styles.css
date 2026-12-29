@@ -871,7 +871,6 @@ strong { font-weight: 600; color: var(--ink); }
   color: var(--ink-3);
   overflow-wrap: anywhere;
 }
-.dialog-status { margin-top: 0.8rem; text-align: center; }
 
 /* ---------- Reveal on scroll (only when JS is running) ---------- */
 html.js .reveal {

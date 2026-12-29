@@ -128,10 +128,8 @@
     'dialog.gmailSub': 'Opens a draft right in your browser',
     'dialog.outlook': 'Open in Outlook',
     'dialog.outlookSub': 'Opens a draft in Outlook Web',
-    'dialog.copy': 'Copy email',
     'dialog.app': 'Default email app',
     'dialog.appSub': 'Uses the email app set up on your device',
-    'dialog.linkedinSub': 'linkedin.com/in/eduardo-barraque-vitoria',
 
     'footer.top': 'Back to top'
   };
@@ -529,8 +527,6 @@
     });
   }
 
-  var modalCopyBtn, modalCopyStatus;
-
   function resetCopyFeedback() {
     if (copyTimer) { clearTimeout(copyTimer); copyTimer = null; }
     if (copyStatus) { copyStatus.textContent = ''; copyStatus.classList.remove('is-error'); }
@@ -539,47 +535,30 @@
       var value = textFor('contact.copy', currentLang);
       if (label && typeof value === 'string') label.textContent = value;
     }
-    if (modalCopyStatus) { modalCopyStatus.textContent = ''; modalCopyStatus.classList.remove('is-error'); }
-    if (modalCopyBtn) {
-      var mLabel = modalCopyBtn.querySelector('.modal-copy-label');
-      var mValue = textFor('dialog.copy', currentLang);
-      if (mLabel && typeof mValue === 'string') mLabel.textContent = mValue;
-    }
-  }
-
-  function handleCopyClick(btn, labelSelector, statusEl) {
-    var email = btn.getAttribute('data-email');
-    var t = UI[currentLang];
-    copyToClipboard(email).then(function () {
-      resetCopyFeedback();
-      var label = btn.querySelector(labelSelector);
-      if (label) label.textContent = t.copied;
-      if (statusEl) statusEl.textContent = t.copyOk;
-      copyTimer = setTimeout(resetCopyFeedback, 2500);
-    }, function () {
-      resetCopyFeedback();
-      if (statusEl) {
-        statusEl.textContent = t.copyFail;
-        statusEl.classList.add('is-error');
-      }
-    });
   }
 
   function setupCopy() {
     copyBtn = document.getElementById('copy-email');
     copyStatus = document.getElementById('copy-status');
-    if (copyBtn) {
-      copyBtn.addEventListener('click', function () {
-        handleCopyClick(copyBtn, '.copy-label', copyStatus);
+    if (!copyBtn) return;
+
+    copyBtn.addEventListener('click', function () {
+      var email = copyBtn.getAttribute('data-email');
+      var t = UI[currentLang];
+      copyToClipboard(email).then(function () {
+        resetCopyFeedback();
+        var label = copyBtn.querySelector('.copy-label');
+        if (label) label.textContent = t.copied;
+        if (copyStatus) copyStatus.textContent = t.copyOk;
+        copyTimer = setTimeout(resetCopyFeedback, 2500);
+      }, function () {
+        resetCopyFeedback();
+        if (copyStatus) {
+          copyStatus.textContent = t.copyFail;
+          copyStatus.classList.add('is-error');
+        }
       });
-    }
-    modalCopyBtn = document.getElementById('modal-copy-email');
-    modalCopyStatus = document.getElementById('modal-copy-status');
-    if (modalCopyBtn) {
-      modalCopyBtn.addEventListener('click', function () {
-        handleCopyClick(modalCopyBtn, '.modal-copy-label', modalCopyStatus);
-      });
-    }
+    });
   }
 
   function setupContactDialog() {
@@ -589,7 +568,6 @@
     var triggers = document.querySelectorAll('[data-open-contact]');
     for (var i = 0; i < triggers.length; i++) {
       triggers[i].addEventListener('click', function () {
-        resetCopyFeedback();
         if (typeof dialog.showModal === 'function') {
           dialog.showModal();
         } else {
